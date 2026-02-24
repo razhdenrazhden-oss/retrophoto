@@ -15,4 +15,5 @@ const beep = (freq = 660, duration = 0.08) => {
 
 export const playShutter = () => beep(420, 0.07);
 export const playApertureClick = () => beep(800, 0.03);
+export const playLensClick = () => beep(680, 0.035);
 export const playFlash = () => beep(1200, 0.05);

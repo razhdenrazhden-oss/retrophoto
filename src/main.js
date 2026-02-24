@@ -1,7 +1,7 @@
 import { renderCameraScreen } from './ui/camera.js';
 import { renderDevelopmentScreen } from './ui/development.js';
 import { renderGalleryScreen } from './ui/gallery.js';
-import { appState } from './state/store.js';
+import { appState, resetDailyCounterIfNeeded, saveState } from './state/store.js';
 
 const tabs = document.querySelectorAll('.tabs button');
 const panels = document.querySelectorAll('.tab-panel');
@@ -16,9 +16,12 @@ tabs.forEach((btn) => {
 });
 
 const rerender = () => {
+  resetDailyCounterIfNeeded(appState);
   renderCameraScreen(document.getElementById('camera'), appState, rerender);
   renderDevelopmentScreen(document.getElementById('development'), appState, rerender);
   renderGalleryScreen(document.getElementById('gallery'), appState, rerender);
+  saveState(appState);
 };
 
+setInterval(() => rerender(), 1000);
 rerender();

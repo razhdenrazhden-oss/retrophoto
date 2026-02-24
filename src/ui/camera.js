@@ -1,6 +1,6 @@
-import { simulateCapture, simulateFlash } from '../simulation/camera.js';
+import { simulateCapture, simulateFlash, lenses } from '../simulation/camera.js';
 import { applyFilmSimulation } from '../simulation/film.js';
-import { playApertureClick, playFlash, playShutter } from '../audio/sfx.js';
+import { playApertureClick, playFlash, playLensClick, playShutter } from '../audio/sfx.js';
 import { canShoot, registerShot } from '../logic/shots.js';
 import { createQueueItem } from '../logic/development.js';
 import { track } from '../tracking/analytics.js';
@@ -8,6 +8,13 @@ import { track } from '../tracking/analytics.js';
 export const renderCameraScreen = (root, state, rerender) => {
   root.innerHTML = `
     <div class="grid">
+      <div class="card">
+        <h3>Lens Selection</h3>
+        <select id="lens">
+          ${Object.keys(lenses).map((lens) => `<option ${state.settings.lens === lens ? 'selected' : ''}>${lens}</option>`).join('')}
+        </select>
+        <p class="meta">Lens affects FOV, DoF and defect style.</p>
+      </div>
       <div class="card">
         <h3>Focus Control</h3>
         <label>Focus wheel/slider <span>${state.settings.focus}</span></label>
@@ -36,6 +43,7 @@ export const renderCameraScreen = (root, state, rerender) => {
     </div>
   `;
 
+  root.querySelector('#lens').addEventListener('change', (e) => { state.settings.lens = e.target.value; playLensClick(); rerender(); });
   root.querySelector('#focus').addEventListener('input', (e) => { state.settings.focus = Number(e.target.value); rerender(); });
   root.querySelector('#shutter').addEventListener('input', (e) => { state.settings.shutter = Number(e.target.value); playApertureClick(); rerender(); });
   root.querySelector('#aperture').addEventListener('input', (e) => { state.settings.aperture = Number(e.target.value); playApertureClick(); rerender(); });
@@ -51,17 +59,18 @@ export const renderCameraScreen = (root, state, rerender) => {
     playShutter();
     registerShot(state);
     const raw = simulateCapture(state.settings);
-    const simulated = applyFilmSimulation(raw, state.settings.film);
+    const simulated = applyFilmSimulation(raw, state.settings.film, state.settings.lens);
     state.developmentQueue.unshift(createQueueItem({
       id: simulated.rawSeed,
       metadata: {
         film: state.settings.film,
+        lens: state.settings.lens,
         focus: state.settings.focus,
         exposure: `${state.settings.shutter}/${state.settings.aperture}`,
       },
       simulated,
     }));
-    track('photo_captured', { film: state.settings.film });
+    track('photo_captured', { film: state.settings.film, lens: state.settings.lens });
     rerender();
   });
 };
