@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetroPhoto MVP</title>
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <header>
+      <h1>RetroPhoto — WebApp MVP</h1>
+      <p class="subtitle">Instant nostalgia camera simulation</p>
+    </header>
+
+    <nav class="tabs">
+      <button data-tab="camera" class="active">Camera</button>
+      <button data-tab="development">Development</button>
+      <button data-tab="gallery">Gallery</button>
+    </nav>
+
+    <main>
+      <section id="camera" class="tab-panel active"></section>
+      <section id="development" class="tab-panel"></section>
+      <section id="gallery" class="tab-panel"></section>
+    </main>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
